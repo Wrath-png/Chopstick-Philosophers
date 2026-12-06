@@ -1,0 +1,137 @@
+Section: Part 1
+    PS C:\Users\voltr\Desktop\School Assignments\Operating Systems\Assignment 4> ./assign4 5
+        This is philosopher 2
+        This is philosopher 3
+        This is philosopher 4
+        This is philosopher 0
+        This is philosopher 1
+        5 threads have been completed/joined successfully!
+
+    PS C:\Users\voltr\Desktop\School Assignments\Operating Systems\Assignment 4> ./assign4 20
+        This is philosopher 5
+        This is philosopher 2
+        This is philosopher 1
+        This is philosopher 0
+        This is philosopher 3
+        This is philosopher 8
+        This is philosopher 6
+        This is philosopher 9
+        This is philosopher 7
+        This is philosopher 10
+        This is philosopher 11
+        This is philosopher 14
+        This is philosopher 13
+        This is philosopher 4
+        This is philosopher 12
+        This is philosopher 15
+        This is philosopher 17
+        This is philosopher 19
+        This is philosopher 18
+        This is philosopher 16
+        20 threads have been completed/joined successfully!
+    
+    When waiting for all the threads to finish, I simply used a for loop
+        for (int i = 0; i < nthreads; i++) {
+            pthread_join(threads[i], NULL);
+        }
+    This waits until all the threads complete
+
+
+Section: Part 2
+    PS C:\Users\voltr\Desktop\School Assignments\Operating Systems\Assignment 4> ./assign4 5
+        Philosopher 4 is thinking
+        Philosopher 1 is thinking
+        Philosopher 2 is thinking
+        Philosopher 3 is thinking
+        Philosopher 0 is thinking
+        Philosopher 0: picked up LEFT chopstick 0
+        Philosopher 1: picked up LEFT chopstick 1
+        Philosopher 2: picked up LEFT chopstick 2
+        Philosopher 3: picked up LEFT chopstick 3
+        Philosopher 4: picked up LEFT chopstick 4
+
+    PS C:\Users\voltr\Desktop\School Assignments\Operating Systems\Assignment 4> ./assign4 20
+        Philosopher 7 is thinking
+        Philosopher 9 is thinking
+        Philosopher 11 is thinking
+        Philosopher 2 is thinking
+        Philosopher 6 is thinking
+        Philosopher 14 is thinking
+        Philosopher 13 is thinking
+        Philosopher 16 is thinking
+        Philosopher 0 is thinking
+        Philosopher 17 is thinking
+        Philosopher 10 is thinking
+        Philosopher 1 is thinking
+        Philosopher 3 is thinking
+        Philosopher 15 is thinking
+        Philosopher 12 is thinking
+        Philosopher 5 is thinking
+        Philosopher 18 is thinking
+        Philosopher 19 is thinking
+        Philosopher 4 is thinking
+        Philosopher 8 is thinking
+        Philosopher 19: picked up LEFT chopstick 19
+        Philosopher 18: picked up LEFT chopstick 18
+        Philosopher 15: picked up LEFT chopstick 15
+        Philosopher 3: picked up LEFT chopstick 3
+        Philosopher 4: picked up LEFT chopstick 4
+        Philosopher 10: picked up LEFT chopstick 10
+        Philosopher 14: picked up LEFT chopstick 14
+        Philosopher 6: picked up LEFT chopstick 6
+        Philosopher 2: picked up LEFT chopstick 2
+        Philosopher 11: picked up LEFT chopstick 11
+        Philosopher 7: picked up LEFT chopstick 7
+        Philosopher 8: picked up LEFT chopstick 8
+        Philosopher 5: picked up LEFT chopstick 5
+        Philosopher 12: picked up LEFT chopstick 12
+        Philosopher 1: picked up LEFT chopstick 1
+        Philosopher 17: picked up LEFT chopstick 17
+        Philosopher 16: picked up LEFT chopstick 16
+        Philosopher 13: picked up LEFT chopstick 13
+        Philosopher 0: picked up LEFT chopstick 0
+        Philosopher 9: picked up LEFT chopstick 9
+    
+    Num of Deadlocks observed out of 100: 97
+
+Section: Part 3
+    PS C:\Users\voltr\Desktop\School Assignments\Operating Systems\Assignment 4> ./assign4 5             
+        Philosopher 0 is thinking
+        Philosopher 2 is thinking
+        Philosopher 1 is thinking
+        Philosopher 3 is thinking
+        Philosopher 4 is thinking
+        Philosopher 0: picked up LEFT chopstick 0
+        Philosopher 0: picked up RIGHT chopstick 1
+        Philosopher 0 is eating
+        Philosopher 0: put down both chopsticks
+        Philosopher 1: picked up LEFT chopstick 1
+        Philosopher 1: picked up RIGHT chopstick 2
+        Philosopher 1 is eating
+        Philosopher 1: put down both chopsticks
+        Philosopher 2: picked up LEFT chopstick 2
+        Philosopher 2: picked up RIGHT chopstick 3
+        Philosopher 2 is eating
+        Philosopher 2: put down both chopsticks
+        Philosopher 3: picked up LEFT chopstick 3
+        Philosopher 3: picked up RIGHT chopstick 4
+        Philosopher 3 is eating
+        Philosopher 3: put down both chopsticks
+        Philosopher 4: picked up LEFT chopstick 4
+        Philosopher 4: picked up RIGHT chopstick 0
+        Philosopher 4 is eating
+        Philosopher 4: put down both chopsticks
+        5 threads have been completed/joined successfully!
+
+    I implemented the conditional variable using two functions, checkSticks and passSticks both using 
+    pthread_cond_t orderCond; and pthread_mutex_t orderLock;
+    to mediate the order in which the threads execute.
+    every time a thread wants to check if the chopsticks are available (if its time to eat),
+    it first unlocks orderLock.
+    it does this to ensure that no two threads are trying to read / brodcast 
+    orderCond at the same time.
+    After doing this in checkSticks, It then check to see indexNext indicates that its this thread's turn.
+    if not, the thread goes to sleep and will wait until orderCond is brodcast.
+    if it is its turn, then the thread will continue to eat and once it's ready to pass its chopsticks,
+    it will then call passSticks where it will brodcast orderCond, telling the other threads
+    to wake up and check if it's their turn.
